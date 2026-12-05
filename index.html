@@ -18,15 +18,15 @@
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white pb-20">
 
     <!-- Header / Navbar -->
-    <header class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex justify-between items-center">
+    <header class="sticky top-0 z-50 bg-slate-900/85 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex justify-between items-center">
         <div class="flex items-center space-x-3">
-            <!-- নতুন লোগো ইমেজ -->
+            <!-- নতুন কাস্টম লোগো ইমেজ -->
             <div class="w-10 h-10 rounded-xl overflow-hidden border border-emerald-500/30 shadow-md">
                 <img src="logo.png" alt="Men of Fajr Logo" class="w-full h-full object-cover">
             </div>
             <div>
                 <h1 class="font-bold text-sm text-slate-100 leading-tight">Men of Fajr</h1>
-                <span class="text-[10px] text-emerald-400 font-medium">رجال الفجر • Diaspora Community</span>
+                <span class="text-[10px] text-emerald-400 font-medium">رجال الفجر • France Community</span>
             </div>
         </div>
         <div class="flex items-center space-x-2">
@@ -41,7 +41,7 @@
     <!-- Main Container -->
     <main class="flex-1 max-w-md w-full mx-auto p-4 space-y-4">
 
-        <!-- Daily Prayer Times Card (Auto Location Based) -->
+        <!-- Daily Prayer Times Card (Aladhan API Based) -->
         <div id="prayerTimesCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
             <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                 <h3 class="font-semibold text-xs text-emerald-400 flex items-center space-x-2">
@@ -76,17 +76,24 @@
 
         <!-- Tab 1: Radar & Beacon -->
         <section id="tab-radar" class="space-y-4">
-            <div class="bg-gradient-to-b from-slate-900 to-slate-900/50 border border-slate-800 rounded-2xl p-5 text-center relative overflow-hidden">
+            <div class="bg-gradient-to-b from-slate-900 to-slate-900/50 border border-slate-800 rounded-2xl p-5 text-center relative overflow-hidden shadow-lg">
                 <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0,transparent_70%)]"></div>
                 <div class="relative z-10 space-y-3">
-                    <span class="inline-block px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full">
-                        ফজরের রাডার (১০ কিমি রেঞ্জ)
-                    </span>
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full">
+                            ফজরের রাডার
+                        </span>
+                        <select id="rangeSelector" onchange="updateRange()" class="bg-slate-950 border border-slate-800 text-slate-300 text-[10px] rounded-lg px-2 py-1 outline-none">
+                            <option value="1">১ কিমি রেঞ্জ</option>
+                            <option value="5">৫ কিমি রেঞ্জ</option>
+                            <option value="10" selected>১০ কিমি রেঞ্জ</option>
+                        </select>
+                    </div>
                     <h2 class="text-xl font-bold">কাছাকাছি ভাইদের সাথে যুক্ত হোন</h2>
                     <p class="text-xs text-slate-400 max-w-xs mx-auto">ফজর নামাজের জন্য একে অপরকে সজাগ করতে এবং জামাতের আপডেট শেয়ার করতে নিচে ট্যাপ করুন।</p>
                     
                     <div class="pt-2 flex flex-col gap-2.5">
-                        <button onclick="triggerBeacon()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition shadow-lg shadow-emerald-900/40 flex items-center justify-center space-x-2">
+                        <button onclick="triggerBeacon()" id="beaconBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition shadow-lg shadow-emerald-900/40 flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-bell-concierge"></i>
                             <span>ফজরের নক পাঠান (Fajr Beacon)</span>
                         </button>
@@ -102,7 +109,7 @@
         <!-- Tab 2: Community Feed -->
         <section id="tab-feed" class="hidden space-y-3">
             <h2 class="text-sm font-semibold text-slate-400 px-1">পাবলিক ব্রডকাস্ট ফিড</h2>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
                 <textarea id="postInput" placeholder="আপনার এলাকার ভাইদের কিছু জানান..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 resize-none h-20"></textarea>
                 <div class="flex justify-between items-center">
                     <span class="text-[10px] text-slate-500">পরিচ্ছন্ন ভাষা বজায় রাখুন</span>
@@ -110,7 +117,7 @@
                 </div>
             </div>
             <div id="feedList" class="space-y-2">
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-1 border-slate-800">
                     <div class="flex justify-between items-center text-[10px] text-slate-400">
                         <span class="font-semibold text-emerald-400">কমিউনিটি মেম্বার</span>
                         <span>১০ মিনিট আগে</span>
@@ -120,20 +127,34 @@
             </div>
         </section>
 
-        <!-- Tab 3: Tools (Guide, Zikr & Qibla) -->
+        <!-- Tab 3: Tools (Qibla, Zikr, Guide & Salah Tracker) -->
         <section id="tab-tools" class="hidden space-y-4">
+            <!-- Qibla Direction Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center space-y-2 shadow-lg">
+                <h3 class="text-xs font-semibold text-emerald-400 flex items-center justify-center space-x-1.5">
+                    <i class="fa-solid fa-kaaba"></i>
+                    <span>কিবলার দিক (فرنسا إلى مكة)</span>
+                </h3>
+                <p class="text-[11px] text-slate-400">ইউরোপ/ফ্রান্স থেকে মক্কার সঠিক দিক নির্ধারণের কম্পাস</p>
+                <div class="py-2 flex justify-center items-center">
+                    <div class="w-16 h-16 rounded-full border-2 border-emerald-500/40 flex items-center justify-center relative bg-slate-950">
+                        <i class="fa-solid fa-location-arrow text-emerald-400 text-xl animate-bounce"></i>
+                    </div>
+                </div>
+            </div>
+
             <!-- Digital Zikr Counter -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center space-y-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center space-y-3 shadow-lg">
                 <h3 class="text-xs font-semibold text-emerald-400">ডিজিটাল তাসবিহ কাউন্টার</h3>
                 <div class="text-4xl font-extrabold text-slate-100" id="zikrCount">0</div>
                 <div class="flex justify-center space-x-2">
-                    <button onclick="incrementZikr()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition">গণনা করুন (Tasbih)</button>
+                    <button onclick="incrementZikr()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition shadow">গণনা করুন (Tasbih)</button>
                     <button onclick="resetZikr()" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-xl text-xs transition"><i class="fa-solid fa-rotate-right"></i></button>
                 </div>
             </div>
 
             <!-- Islamic Guide & Salah Tracker -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
                 <h3 class="text-xs font-semibold text-emerald-400">আজকের সালাত ট্র্যাকার</h3>
                 <div class="grid grid-cols-5 gap-1.5 text-center text-xs">
                     <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 cursor-pointer" onclick="togglePrayer(this)">
@@ -186,7 +207,8 @@
                 radar: true,
                 feed: true,
                 tools: true,
-                prayerTimes: true
+                prayerTimes: true,
+                qibla: true
             }
         };
 
@@ -251,8 +273,21 @@
 
         loadPrayerTimes();
 
-        // Beacon Trigger
+        // Range Selector
+        function updateRange() {
+            const range = document.getElementById('rangeSelector').value;
+            console.log("Radius updated to:", range, "km");
+        }
+
+        // Beacon Trigger with Cooldown / Spam Protection
+        let lastBeaconTime = 0;
         function triggerBeacon() {
+            const now = Date.now();
+            if (now - lastBeaconTime < 30000) {
+                alert('দয়া করে একটু অপেক্ষা করুন। স্প্যাম রোধ করতে কুলডাউন সময় চলছে।');
+                return;
+            }
+            lastBeaconTime = now;
             alert('আলহামদুলিল্লাহ! আপনার এলাকার ভাইদের কাছে ফজরের নক (Beacon) পাঠানো হয়েছে।');
         }
 
@@ -263,11 +298,11 @@
             const btnText = document.getElementById('checkinText');
             const btn = document.getElementById('checkinBtn');
             if (isCheckedIn) {
-                btnText.innerText = "আপনি মসজিদে যাচ্ছি (Active)";
-                btn.classList.add('border-emerald-500', 'text-emerald-400');
+                btnText.innerText = "আপনি মসজিদে যাচ্ছেন (Active)";
+                btn.classList.add('border-emerald-500', 'text-emerald-400', 'bg-emerald-950/40');
             } else {
                 btnText.innerText = "আমি মসজিদে যাচ্ছি (Check-in)";
-                btn.classList.remove('border-emerald-500', 'text-emerald-400');
+                btn.classList.remove('border-emerald-500', 'text-emerald-400', 'bg-emerald-950/40');
             }
         }
 
